@@ -1,0 +1,56 @@
+name: EliTemplate
+options:
+  minimumXcodeGenVersion: 2.19.0
+packages:
+  Domain:
+    path: ./Packages/Domain
+  Data:
+    path: ./Packages/Data
+  AppCore:
+    path: ./Packages/AppCore
+
+targets:
+  EliTemplateApp:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: App/Sources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.eli.template
+        SWIFT_VERSION: 5.10
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: EliTemplate
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+    dependencies:
+      - package: Domain
+      - package: Data
+      - package: AppCore
+    preBuildScripts:
+      - name: SwiftLint
+        inputFiles:
+          - "$(SRCROOT)/App/Sources"
+          - "$(SRCROOT)/Packages"
+        outputFiles:
+          - "$(DERIVED_FILE_DIR)/swiftlint.ok"
+        script: |
+              if which swiftlint > /dev/null; then
+                swiftlint
+              else
+                echo "warning: SwiftLint not installed"
+              fi
+  EliTemplateAppTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: App/Tests
+    dependencies:
+      - target: EliTemplateApp
+  EliTemplateAppUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: App/UITests
+    dependencies:
+      - target: EliTemplateApp

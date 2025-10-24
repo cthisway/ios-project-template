@@ -1,0 +1,31 @@
+name: iOS CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-test:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: "16.4"
+      - name: Install tools
+        run: |
+          brew update
+          brew install xcodegen swiftlint swiftformat
+      - name: Generate project
+        run: xcodegen generate --spec project.yml
+      - name: Lint
+        run: swiftlint
+      - name: Build
+        run: xcodebuild -project EliTemplate.xcodeproj -scheme EliTemplateApp -destination 'platform=iOS Simulator,name=iPhone 16' build | xcpretty
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild -project EliTemplate.xcodeproj -scheme EliTemplateApp -destination 'platform=iOS Simulator,name=iPhone 16' test | xcpretty

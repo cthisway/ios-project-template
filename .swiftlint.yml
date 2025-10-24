@@ -1,0 +1,14 @@
+disabled_rules:
+  - trailing_whitespace
+  - line_length
+
+opt_in_rules:
+  - empty_count
+  - explicit_init
+  - operator_usage_whitespace
+
+included:
+  - App
+  - Packages
+
+reporter: "xcode"
